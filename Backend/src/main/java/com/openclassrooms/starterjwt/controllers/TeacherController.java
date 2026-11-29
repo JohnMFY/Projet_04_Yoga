@@ -14,35 +14,38 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/teacher")
 public class TeacherController {
+
     private final TeacherMapper teacherMapper;
     private final TeacherService teacherService;
 
-
-    public TeacherController(TeacherService teacherService,
-                             TeacherMapper teacherMapper) {
+    public TeacherController(
+            TeacherService teacherService,
+            TeacherMapper teacherMapper
+    ) {
         this.teacherMapper = teacherMapper;
         this.teacherService = teacherService;
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> findById(@PathVariable("id") String id) {
-        try {
-            Teacher teacher = this.teacherService.findById(Long.valueOf(id));
+    public ResponseEntity<?> findById(
+            @PathVariable("id") String id
+    ) {
+        Teacher teacher = this.teacherService.findByIdOrThrow(
+                Long.parseLong(id)
+        );
 
-            if (teacher == null) {
-                return ResponseEntity.notFound().build();
-            }
-
-            return ResponseEntity.ok().body(this.teacherMapper.toDto(teacher));
-        } catch (NumberFormatException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(
+                this.teacherMapper.toDto(teacher)
+        );
     }
 
-    @GetMapping()
+    @GetMapping
     public ResponseEntity<?> findAll() {
-        List<Teacher> teachers = this.teacherService.findAll();
+        List<Teacher> teachers =
+                this.teacherService.findAll();
 
-        return ResponseEntity.ok().body(this.teacherMapper.toDto(teachers));
+        return ResponseEntity.ok(
+                this.teacherMapper.toDto(teachers)
+        );
     }
 }
